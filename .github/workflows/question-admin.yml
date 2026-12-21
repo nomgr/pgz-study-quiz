@@ -2,29 +2,52 @@ name: Update quiz from owner request
 on:
   issues:
     types: [opened]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Deploy current files without changing questions
+        required: false
+        type: boolean
+        default: true
 permissions:
   contents: write
   issues: write
+  pages: write
+  id-token: write
 jobs:
-  update-questions:
-    if: github.event.issue.user.login == 'nomgr'
+  update-and-deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.user.login == 'nomgr'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Apply requested change
+        if: github.event_name == 'issues'
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: python .github/scripts/apply_question_issue.py
-      - name: Publish question update
+      - name: Save updated question bank
+        if: github.event_name == 'issues'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add questions.json
           git commit -m "Update quiz questions from owner request"
           git push
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
       - name: Close completed request
+        if: github.event_name == 'issues'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-        run: gh issue close "$ISSUE_NUMBER" --comment "Готово: база вопросов обновлена. GitHub Pages опубликует изменения автоматически."
+        run: |
+          gh issue close "$ISSUE_NUMBER" --comment "Готово: база вопросов обновлена и сайт опубликован."
