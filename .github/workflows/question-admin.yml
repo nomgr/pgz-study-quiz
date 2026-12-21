@@ -21,7 +21,7 @@ permissions:
   id-token: write
 jobs:
   update-and-deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.issue.user.login == 'nomgr'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'issues' && github.event.action == 'closed')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
