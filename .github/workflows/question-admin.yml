@@ -1,7 +1,7 @@
 name: Update quiz from owner request
 on:
   issues:
-    types: [opened]
+    types: [closed]
   push:
     branches: [main]
   workflow_dispatch:
