@@ -9,6 +9,9 @@ on:
         required: false
         type: boolean
         default: true
+concurrency:
+  group: pgz-question-bank-publish
+  cancel-in-progress: false
 permissions:
   contents: write
   issues: write
