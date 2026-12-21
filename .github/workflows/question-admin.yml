@@ -2,6 +2,8 @@ name: Update quiz from owner request
 on:
   issues:
     types: [opened]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -19,7 +21,7 @@ permissions:
   id-token: write
 jobs:
   update-and-deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.issue.user.login == 'nomgr'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.issue.user.login == 'nomgr'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
